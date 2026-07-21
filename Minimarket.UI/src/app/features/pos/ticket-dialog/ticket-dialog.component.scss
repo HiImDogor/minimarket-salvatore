@@ -1,0 +1,39 @@
+/* CSS Only for Screen Preview */
+.ticket-container {
+  width: 300px;
+  padding: 20px;
+  font-family: 'Courier New', Courier, monospace;
+  color: #000;
+}
+
+.ticket-divider {
+  border-top: 1px dashed #000;
+  margin: 10px 0;
+}
+
+/* CSS FOR PRINTING ONLY */
+@media print {
+  /* Hide EVERYTHING except the printable area */
+  body * {
+    visibility: hidden;
+  }
+  
+  .printable-area, .printable-area * {
+    visibility: visible;
+  }
+  
+  /* Position the printable area at the top-left corner */
+  .printable-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80mm; /* Standard thermal printer width */
+    margin: 0;
+    padding: 0;
+    box-shadow: none; /* Remove shadow for printing */
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

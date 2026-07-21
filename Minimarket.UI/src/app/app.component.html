@@ -1,0 +1,60 @@
+<ng-container *ngIf="authService.currentUser$ | async as user; else loginTpl">
+  <mat-sidenav-container class="sidenav-container">
+    <mat-sidenav #sidenav mode="side" opened class="sidenav">
+      <div class="brand-header text-center py-4">
+        <h3 class="m-0 fw-bold text-white d-flex align-items-center justify-content-center gap-2">
+          <mat-icon>storefront</mat-icon> Minimarket
+        </h3>
+      </div>
+      <mat-nav-list class="sidebar-nav">
+        <a mat-list-item routerLink="/dashboard" routerLinkActive="active" *ngIf="authService.isAdmin()">
+          <mat-icon matListItemIcon>dashboard</mat-icon>
+          <span matListItemTitle>Dashboard</span>
+        </a>
+        <a mat-list-item routerLink="/pos" routerLinkActive="active">
+          <mat-icon matListItemIcon>point_of_sale</mat-icon>
+          <span matListItemTitle>Punto de Venta</span>
+        </a>
+        <a mat-list-item routerLink="/purchases" routerLinkActive="active" *ngIf="authService.isAdmin()">
+          <mat-icon matListItemIcon>local_shipping</mat-icon>
+          <span matListItemTitle>Ingresar Compra</span>
+        </a>
+        <a mat-list-item routerLink="/products" routerLinkActive="active" *ngIf="authService.isAdmin()">
+          <mat-icon matListItemIcon>inventory_2</mat-icon>
+          <span matListItemTitle>Productos</span>
+        </a>
+        <a mat-list-item routerLink="/inventory" routerLinkActive="active" *ngIf="authService.isAdmin()">
+          <mat-icon matListItemIcon>warehouse</mat-icon>
+          <span matListItemTitle>Inventario / Kárdex</span>
+        </a>
+        <a mat-list-item routerLink="/reports" routerLinkActive="active" *ngIf="authService.isAdmin()">
+          <mat-icon matListItemIcon>analytics</mat-icon>
+          <span matListItemTitle>Reportes</span>
+        </a>
+      </mat-nav-list>
+    </mat-sidenav>
+
+    <mat-sidenav-content>
+      <mat-toolbar class="top-toolbar">
+        <button mat-icon-button (click)="sidenav.toggle()">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <span class="spacer"></span>
+        <button mat-icon-button>
+          <mat-icon>notifications</mat-icon>
+        </button>
+        <button mat-icon-button (click)="logout()" title="Cerrar Sesión">
+          <mat-icon>logout</mat-icon>
+        </button>
+      </mat-toolbar>
+
+      <div class="main-content p-4">
+        <router-outlet></router-outlet>
+      </div>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</ng-container>
+
+<ng-template #loginTpl>
+  <router-outlet></router-outlet>
+</ng-template>

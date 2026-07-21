@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Minimarket.API/Minimarket.API.csproj" />
+  <Project Path="Minimarket.Application/Minimarket.Application.csproj" />
+  <Project Path="Minimarket.Domain/Minimarket.Domain.csproj" />
+  <Project Path="Minimarket.Infrastructure/Minimarket.Infrastructure.csproj" />
+</Solution>

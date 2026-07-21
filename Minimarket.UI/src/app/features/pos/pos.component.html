@@ -1,0 +1,214 @@
+<div class="container-fluid h-100 p-3 bg-light">
+  @if (!isRegisterOpen) {
+    <!-- Pantalla de Apertura de Caja -->
+    <div class="row h-100 align-items-center justify-content-center">
+      <div class="col-md-5">
+        <div class="card shadow-lg border-0 rounded-4 p-5 text-center bg-white">
+          <mat-icon class="text-primary mb-3" style="font-size: 64px; width: 64px; height: 64px;">point_of_sale</mat-icon>
+          <h2 class="fw-bold mb-2">Caja Cerrada</h2>
+          <p class="text-muted mb-4">Debes abrir una nueva sesión de caja para comenzar a registrar ventas.</p>
+          
+          <mat-form-field appearance="outline" class="w-100 mb-3">
+            <mat-label>Fondo Inicial (Efectivo en caja)</mat-label>
+            <span matPrefix class="fs-5 me-2">$</span>
+            <input matInput type="number" [(ngModel)]="openingAmount" class="fs-4 fw-bold text-center">
+          </mat-form-field>
+          
+          <button mat-flat-button color="primary" class="w-100 py-4 rounded-pill fw-bold fs-5 shadow" (click)="openRegister()">
+            Abrir Caja
+          </button>
+        </div>
+      </div>
+    </div>
+  } @else if (isClosing) {
+    <!-- Pantalla de Cierre de Caja -->
+    <div class="row h-100 align-items-center justify-content-center">
+      <div class="col-md-5">
+        <div class="card shadow-lg border-0 rounded-4 p-5 text-center bg-white">
+          <mat-icon class="text-warn mb-3" style="font-size: 64px; width: 64px; height: 64px;">lock</mat-icon>
+          <h2 class="fw-bold mb-2">Cierre de Turno</h2>
+          <p class="text-muted mb-4">Ingresa el total de dinero físico (efectivo) que tienes en la gaveta.</p>
+          
+          <mat-form-field appearance="outline" class="w-100 mb-3">
+            <mat-label>Efectivo Total Contado</mat-label>
+            <span matPrefix class="fs-5 me-2">$</span>
+            <input matInput type="number" [(ngModel)]="closingAmount" class="fs-4 fw-bold text-center">
+          </mat-form-field>
+          
+          <div class="d-flex gap-3 mt-2">
+            <button mat-flat-button color="warn" class="flex-grow-1 py-3 rounded-pill fw-bold" (click)="cancelClosing()">
+              Cancelar
+            </button>
+            <button mat-flat-button color="primary" class="flex-grow-1 py-3 rounded-pill fw-bold shadow" (click)="confirmClose()">
+              Confirmar Cierre
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <!-- POS Normal -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="fw-bold m-0 text-primary-neutral">
+        <mat-icon class="align-middle me-2">point_of_sale</mat-icon> 
+        Punto de Venta
+      </h3>
+      <div>
+        <span class="badge bg-success-subtle text-success border border-success me-3 px-3 py-2 rounded-pill fs-6">
+          Caja Abierta
+        </span>
+        <button mat-stroked-button color="warn" class="rounded-pill" (click)="startClosing()">
+          <mat-icon>lock_outline</mat-icon> Cerrar Caja
+        </button>
+      </div>
+    </div>
+
+    <div class="row h-100 g-3" style="max-height: calc(100% - 60px);">
+      
+      <!-- Lado Izquierdo: Buscador y Carrito -->
+      <div class="col-md-8 d-flex flex-column h-100">
+        <div class="card shadow-sm border-0 rounded-4 mb-3 bg-white flex-shrink-0">
+          <div class="card-body p-4">
+            <div class="d-flex gap-2 align-items-center">
+              <mat-form-field appearance="outline" class="flex-grow-1 m-0 custom-search-field">
+                <mat-label>Escanear código o buscar producto...</mat-label>
+                <mat-icon matPrefix>qr_code_scanner</mat-icon>
+                <input matInput [(ngModel)]="searchQuery" (keydown)="onSearch($event)" #searchInput autofocus autocomplete="off">
+                <button matSuffix mat-icon-button aria-label="Clear" (click)="searchQuery=''" *ngIf="searchQuery">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </mat-form-field>
+
+              <button mat-flat-button color="primary" class="h-100" style="padding: 10px 16px; align-self: flex-start; height: 56px !important;" (click)="openProductCatalog()">
+                <mat-icon>list</mat-icon> Catálogo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4 flex-grow-1 overflow-auto bg-white" style="min-height: 400px;">
+          <div class="card-header bg-white border-0 pt-4 pb-2">
+            <h4 class="fw-bold mb-0 text-primary-neutral">Carrito de Compras</h4>
+          </div>
+          <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light text-muted">
+                <tr>
+                  <th class="ps-4">PRODUCTO</th>
+                  <th class="text-center">PRECIO</th>
+                  <th class="text-center">CANTIDAD</th>
+                  <th class="text-end pe-4">SUBTOTAL</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for(item of cart; track item.id) {
+                  <tr>
+                    <td class="ps-4">
+                      <div class="fw-semibold text-dark">{{item.name}}</div>
+                      <small class="text-muted">{{item.code}}</small>
+                    </td>
+                    <td class="text-center">{{item.salePrice | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL'}}</td>
+                    <td class="text-center">
+                      <div class="d-flex align-items-center justify-content-center">
+                        <button mat-icon-button color="primary" (click)="updateQuantity(item, -1)">
+                          <mat-icon>remove_circle_outline</mat-icon>
+                        </button>
+                        <span class="mx-2 fw-bold fs-5">{{item.quantity}}</span>
+                        <button mat-icon-button color="primary" (click)="updateQuantity(item, 1)" [disabled]="item.quantity >= item.stock">
+                          <mat-icon>add_circle_outline</mat-icon>
+                        </button>
+                      </div>
+                    </td>
+                    <td class="text-end fw-bold text-success pe-4">
+                      {{item.subTotal | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL'}}
+                    </td>
+                    <td class="text-end pe-3">
+                      <button mat-icon-button color="warn" (click)="removeFromCart(item)">
+                        <mat-icon>delete_outline</mat-icon>
+                      </button>
+                    </td>
+                  </tr>
+                }
+                @if(cart.length === 0) {
+                  <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                      <mat-icon class="fs-1 w-100 mb-3 text-light-muted" style="height:48px; width:48px; font-size:48px;">shopping_cart</mat-icon>
+                      <p class="mb-0 fs-5 mt-2">El carrito está vacío</p>
+                      <small>Escanea un producto para comenzar</small>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lado Derecho: Totales y Cobro -->
+      <div class="col-md-4 d-flex flex-column h-100">
+        <div class="card shadow-sm border-0 rounded-4 flex-grow-1 d-flex flex-column bg-white">
+          <div class="card-body d-flex flex-column">
+            <h4 class="fw-bold text-primary-neutral mb-4">Resumen de Venta</h4>
+            
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted fs-5">Subtotal</span>
+              <span class="fw-semibold fs-5">{{subTotal | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL'}}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-3 border-bottom pb-3">
+              <span class="text-muted fs-5">Impuestos (IVA)</span>
+              <span class="fw-semibold fs-5">{{tax | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL'}}</span>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center mb-4 bg-light p-3 rounded-3">
+              <span class="text-muted fs-4 fw-bold">TOTAL</span>
+              <span class="fw-bold fs-2 text-primary">{{total | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL'}}</span>
+            </div>
+
+            <div class="mb-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Método de Pago</mat-label>
+                <mat-select [(ngModel)]="paymentMethod" (selectionChange)="onPaymentMethodChange()">
+                  <mat-option [value]="0">Efectivo</mat-option>
+                  <mat-option [value]="1">Tarjeta de Débito</mat-option>
+                  <mat-option [value]="2">Tarjeta de Crédito</mat-option>
+                  <mat-option [value]="3">Transferencia</mat-option>
+                </mat-select>
+                <mat-icon matPrefix>payments</mat-icon>
+              </mat-form-field>
+            </div>
+
+            @if(paymentMethod === 0) {
+              <div class="mb-4">
+                <mat-form-field appearance="outline" class="w-100 text-end">
+                  <mat-label>Efectivo Recibido</mat-label>
+                  <span matPrefix class="fs-4 me-2">$</span>
+                  <input matInput type="number" [(ngModel)]="tenderedAmount" class="fs-4 fw-bold">
+                </mat-form-field>
+
+                @if(tenderedAmount && tenderedAmount >= total) {
+                  <div class="d-flex justify-content-between align-items-center bg-success bg-opacity-10 p-3 rounded-3 mt-2 border border-success">
+                    <span class="text-success fs-5 fw-bold">Vuelto</span>
+                    <span class="fw-bold fs-3 text-success">{{change | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL'}}</span>
+                  </div>
+                } @else if(tenderedAmount && tenderedAmount < total) {
+                  <div class="text-danger small mt-1">El monto recibido es menor al total.</div>
+                }
+              </div>
+            }
+
+            <div class="mt-auto pt-3">
+              <button mat-flat-button color="warn" class="w-100 rounded-pill py-4 mb-2 fw-bold text-uppercase" (click)="clearCart()" [disabled]="cart.length === 0">
+                Cancelar Venta
+              </button>
+              <button mat-flat-button color="primary" class="w-100 rounded-pill py-4 fw-bold fs-5 text-uppercase shadow" [disabled]="!isValidSale" (click)="finalizeSale()">
+                Finalizar Venta
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  }
+</div>

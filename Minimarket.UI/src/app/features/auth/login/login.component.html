@@ -1,0 +1,47 @@
+<div class="d-flex align-items-center justify-content-center vh-100 bg-light">
+  <div class="card shadow-lg border-0 rounded-4 overflow-hidden" style="max-width: 900px; width: 100%;">
+    <div class="row g-0">
+      
+      <!-- Lado Izquierdo: Formulario -->
+      <div class="col-md-6 p-5 bg-white d-flex flex-column justify-content-center">
+        <div class="text-center mb-4">
+          <mat-icon class="text-primary" style="font-size: 48px; width: 48px; height: 48px;">storefront</mat-icon>
+          <h2 class="fw-bold mt-2 text-primary-neutral">Minimarket Pro</h2>
+          <p class="text-muted">Inicia sesión para acceder al sistema</p>
+        </div>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="d-flex flex-column">
+          <mat-form-field appearance="outline" class="w-100 mb-2">
+            <mat-label>Correo Electrónico</mat-label>
+            <mat-icon matPrefix>email</mat-icon>
+            <input matInput formControlName="email" type="email" placeholder="ejemplo@minimarket.com">
+            <mat-error *ngIf="loginForm.get('email')?.hasError('required')">El correo es requerido</mat-error>
+            <mat-error *ngIf="loginForm.get('email')?.hasError('email')">Correo inválido</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w-100 mb-3">
+            <mat-label>Contraseña</mat-label>
+            <mat-icon matPrefix>lock</mat-icon>
+            <input matInput formControlName="password" [type]="hidePassword ? 'password' : 'text'">
+            <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword">
+              <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+            </button>
+            <mat-error *ngIf="loginForm.get('password')?.hasError('required')">La contraseña es requerida</mat-error>
+          </mat-form-field>
+
+          <button mat-flat-button color="primary" type="submit" class="w-100 py-4 rounded-pill fw-bold fs-5 shadow" [disabled]="loginForm.invalid || isLoading">
+            {{ isLoading ? 'VERIFICANDO...' : 'INICIAR SESIÓN' }}
+          </button>
+        </form>
+      </div>
+
+      <!-- Lado Derecho: Imagen (Opcional) -->
+      <div class="col-md-6 d-none d-md-block bg-primary text-white p-5 d-flex flex-column justify-content-center align-items-center text-center">
+        <h2 class="fw-bold fs-1 mb-4">El control total de tu negocio.</h2>
+        <p class="fs-5 mb-5 opacity-75">Gestiona inventarios, realiza ventas rápidas y mantén todo organizado en un solo lugar.</p>
+        <mat-icon style="font-size: 120px; width: 120px; height: 120px; opacity: 0.8">insights</mat-icon>
+      </div>
+
+    </div>
+  </div>
+</div>
